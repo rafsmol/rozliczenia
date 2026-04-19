@@ -1,0 +1,10 @@
+spring:
+  flyway:
+    enabled: false
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.rozliczenia: DEBUG
+    org.testcontainers: INFO
