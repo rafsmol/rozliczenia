@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Angular cache
+.angular/
+
+# OS files
+.DS_Store
+
+# Editor
+.vscode/
+*.swp

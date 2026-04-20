@@ -35,4 +35,10 @@ tasks.withType<Test> {
     useJUnitPlatform()
     // Byte Buddy (uzywane przez Mockito) nie wspiera oficjalnie Java 25 — flaga experimental odblokuje wsparcie
     jvmArgs("-Dnet.bytebuddy.experimental=true")
+
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = false
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }

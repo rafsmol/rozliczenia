@@ -70,10 +70,17 @@ k8s/
         └── ingress.yaml    # lub port-forward w Sprincie 0
 ```
 
-## 7. Decyzje architektoniczne
+## 7. Konwencje API
+
+- Wszystkie endpointy REST są pod prefiksem `/api/v1/` (URL versioning — decyzja z ADR-001).
+- nginx kieruje `/api/*` do `backend-service:8080` — Angular i backend mają ten sam origin, brak problemów z CORS.
+- Odpowiedzi błędów zgodne z RFC 9457 (Problem Details for HTTP APIs): `Content-Type: application/problem+json`.
+- Konwencje nazw JSON: camelCase.
+
+## 8. Decyzje architektoniczne
 
 Zobacz `docs/decisions/`. Przegląd:
 
-| ID | Tytuł | Status |
-|---|---|---|
-| ADR-001 | Stack i struktura projektu (do spisania przez architect w Sprincie 0) | proposed |
+| ID | Tytuł | Status | Data |
+|---|---|---|---|
+| ADR-001 | Stack i struktura projektu | accepted | 2026-04-19 |

@@ -1,19 +1,24 @@
 ### Stage 1 — Builder
+# Kontekst budowania: katalog główny repozytorium (nie backend/)
+# docker build --file backend/Dockerfile --tag rozliczenia-backend:latest .
 FROM eclipse-temurin:25-jdk AS builder
 
 WORKDIR /app
 
 # Kopiuj pliki Gradle przed kodem — warstwa cache dla zależności
-COPY gradlew .
-COPY gradle/ gradle/
-COPY build.gradle.kts .
-COPY settings.gradle.kts .
+# libs.versions.toml jest w gradle/ na poziomie root repo (poza backend/)
+COPY backend/gradlew .
+COPY backend/gradle/ gradle/
+# libs.versions.toml jest poza WORKDIR /app — settings.gradle.kts wskazuje na ../gradle/
+COPY gradle/libs.versions.toml /gradle/libs.versions.toml
+COPY backend/build.gradle.kts .
+COPY backend/settings.gradle.kts .
 
 # Pobierz zależności (bez kodu źródłowego — cache hit przy kolejnych buildach)
-RUN ./gradlew dependencies --no-daemon --quiet || true
+RUN ./gradlew dependencies --no-daemon --quiet
 
-# Kopiuj kod źródłowy i migracje DB
-COPY src/ src/
+# Kopiuj kod źródłowy
+COPY backend/src/ src/
 # Migracje SQL są kopiowane z classpath — db/migrations jest w src/main/resources
 RUN ./gradlew bootJar --no-daemon
 

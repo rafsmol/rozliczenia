@@ -11,9 +11,19 @@ Aplikacja finansowa do rozliczeń. **Główny cel właściciela: nauka pracy z a
 
 ## 2. Stan aktualny
 
-- **Faza:** Sprint 0 — Hello World (środowisko + podstawowa komunikacja warstw)
-- **Data ostatniej aktualizacji:** 2026-04-19
-- **Numer wersji aplikacji:** 0.0.1-SNAPSHOT (do wyświetlenia przez frontend po zakończeniu Sprintu 0)
+- **Faza:** Sprint 0 zakończony — REQ-001..005 verified, oczekuje na deploy na OrbStack
+- **Data ostatniej aktualizacji:** 2026-04-20
+- **Numer wersji aplikacji:** 0.0.1-SNAPSHOT
+
+### Co zostało zaimplementowane w Sprint 0
+
+- Backend: Spring Boot, endpoint `GET /api/v1/version`, migracje Flyway, testy z Testcontainers, Dockerfile multi-stage (fix: `libs.versions.toml` kopiowany poza WORKDIR `/app` dla zgodności z Gradle 9 auto-discovery)
+- Frontend: Angular 19, standalone components, signals, `VersionComponent` + `VersionService`, testy jednostkowe, Dockerfile multi-stage z nginx-unprivileged; `package-lock.json` wygenerowany
+- Kubernetes: manifesty kustomize (`k8s/base/` + `k8s/overlays/dev/`), namespace `rozliczenia`, StatefulSet postgres, Deployment backend + frontend, pgAdmin (`k8s/base/pgadmin/` + `k8s/overlays/dev/pgadmin-ingress.yaml`, dostępny pod `http://pgadmin.rozliczenia.orb.local`)
+- Skrypty dev: `scripts/start-dev.sh`, `scripts/stop-dev.sh` (stop zostawia PVC z danymi), `scripts/build-images.sh` (sprawdza obecność `package-lock.json`)
+- Dokumentacja: `README-dev.md` — instrukcja środowiska deweloperskiego
+- Testy e2e: Playwright (`tests/e2e/smoke.spec.ts`) — napisane, wymagają ręcznego uruchomienia na OrbStack
+- Code-review: 7 uwag MUST naprawionych przed przejściem do kolejnych kroków
 
 ## 3. Stack technologiczny
 
@@ -88,6 +98,7 @@ Szczegółowe definicje w `.claude/agents/`. Krótki przegląd:
 | `frontend-dev` | Implementacja Angular, UX, testy frontendu |
 | `tester` | Test plan, testy integracyjne, e2e, weryfikacja DoD |
 | `context-keeper` | Pilnuje aktualności CLAUDE.md, docs/, słownika pojęć |
+| `code-reviewer` | Przegląd kodu: czystość, czytelność, jakość (nie implementuje — tylko raportuje) |
 
 ## 7. Słownik domenowy (seed — rozbudowywany przez analyst/context-keeper)
 
@@ -107,10 +118,17 @@ Szczegółowe definicje w `.claude/agents/`. Krótki przegląd:
 
 | Sprint | Zakres | Status | Data zamknięcia |
 |---|---|---|---|
-| 00 | Hello World — DB + backend + frontend + nginx + k8s, endpoint `/api/version` | w trakcie | — |
+| 00 | Hello World — DB + backend + frontend + nginx + k8s, endpoint `/api/v1/version`, pgAdmin, skrypty dev | zakończony — REQ-001..005 verified | 2026-04-20 |
 
 ## 10. Otwarte pytania / TODO kontekstowe
 
 - Jakie są konkretne procesy biznesowe „rozliczenia"? — do spisania przez analyst w Sprincie 1
 - Autentykacja/autoryzacja — Sprint 2+
 - Modele domenowe (rozliczenie, strona, dokument) — Sprint 1
+- **[Techdebt — Sprint 1]** Brak integracyjnego testu ścieżki błędu 500 dla `GET /api/v1/version` (gdy brak rekordu w DB)
+- **[SHOULD z code-review — Sprint 1]** `securityContext` dla podów backend i postgres w k8s (runAsNonRoot, readOnlyRootFilesystem)
+- **[SHOULD z code-review — Sprint 1]** `securityContext` dla poda pgAdmin w k8s
+- **[SHOULD z code-review — Sprint 1]** `protected` dla pól signals w `VersionComponent` (Angular)
+- **[SHOULD z code-review — Sprint 1]** Security headers w nginx.conf (X-Frame-Options, CSP, itp.)
+- **[SHOULD z code-review — Sprint 1]** `subPath: pgdata` dla volumeMount PostgreSQL PVC (izolacja danych w wolumenie)
+- **[SHOULD — Sprint 1]** Rozważyć `toSignal()` zamiast ręcznego `.subscribe()` w Angular `VersionService`
