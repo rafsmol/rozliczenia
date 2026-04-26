@@ -1,29 +1,18 @@
 # Projekt: Rozliczenia
 
-> **Ten plik to „pamięć długoterminowa" projektu.** Claude Code czyta go automatycznie przy każdej sesji.
-> Opiekunem tego pliku jest agent `context-keeper`. Po każdym znaczącym zdarzeniu (nowy sprint, decyzja architektoniczna, zmiana stacku) trzeba go zaktualizować.
-
----
+> Opiekunem tego pliku jest agent `context-keeper`. Aktualizować po każdym sprincie i znaczącej decyzji architektonicznej.
 
 ## 1. Cel projektu
 
-Aplikacja finansowa do rozliczeń. **Główny cel właściciela: nauka pracy z agentami AI w rzeczywistym projekcie** — iteracyjny rozwój w małych sprintach, odbiory funkcjonalne, rozbudowywane wymagania.
+Aplikacja finansowa do rozliczeń. **Główny cel właściciela: nauka pracy z agentami AI** — iteracyjny rozwój w małych sprintach, odbiory funkcjonalne, rozbudowywane wymagania.
 
 ## 2. Stan aktualny
 
-- **Faza:** Sprint 0 zakończony — REQ-001..005 verified, oczekuje na deploy na OrbStack
-- **Data ostatniej aktualizacji:** 2026-04-20
-- **Numer wersji aplikacji:** 0.0.1-SNAPSHOT
+- **Faza:** Sprint 01 zakończony — REQ-006..017 verified
+- **Data ostatniej aktualizacji:** 2026-04-26
+- **Wersja aplikacji:** 0.0.1-SNAPSHOT
 
-### Co zostało zaimplementowane w Sprint 0
-
-- Backend: Spring Boot, endpoint `GET /api/v1/version`, migracje Flyway, testy z Testcontainers, Dockerfile multi-stage (fix: `libs.versions.toml` kopiowany poza WORKDIR `/app` dla zgodności z Gradle 9 auto-discovery)
-- Frontend: Angular 19, standalone components, signals, `VersionComponent` + `VersionService`, testy jednostkowe, Dockerfile multi-stage z nginx-unprivileged; `package-lock.json` wygenerowany
-- Kubernetes: manifesty kustomize (`k8s/base/` + `k8s/overlays/dev/`), namespace `rozliczenia`, StatefulSet postgres, Deployment backend + frontend, pgAdmin (`k8s/base/pgadmin/` + `k8s/overlays/dev/pgadmin-ingress.yaml`, dostępny pod `http://pgadmin.rozliczenia.orb.local`)
-- Skrypty dev: `scripts/start-dev.sh`, `scripts/stop-dev.sh` (stop zostawia PVC z danymi), `scripts/build-images.sh` (sprawdza obecność `package-lock.json`)
-- Dokumentacja: `README-dev.md` — instrukcja środowiska deweloperskiego
-- Testy e2e: Playwright (`tests/e2e/smoke.spec.ts`) — napisane, wymagają ręcznego uruchomienia na OrbStack
-- Code-review: 7 uwag MUST naprawionych przed przejściem do kolejnych kroków
+Szczegóły implementacji każdego sprintu w `docs/sprints/sprint-NN.md`.
 
 ## 3. Stack technologiczny
 
@@ -32,103 +21,76 @@ Aplikacja finansowa do rozliczeń. **Główny cel właściciela: nauka pracy z a
 | Backend | Java + Spring Boot | Java 25 LTS, Spring Boot 3.x |
 | Build backend | Gradle z Kotlin DSL | najnowszy stabilny |
 | Frontend | Angular + TypeScript | najnowszy stabilny (standalone components, signals) |
-| Node (dev) | Node.js via fnm | LTS |
-| Baza danych | PostgreSQL | 16+ |
-| Migracje DB | Flyway | wersja kompatybilna ze Spring Boot 3.x |
-| Serwer webowy | nginx (serwuje Angular + proxy do backendu) | stable |
-| Orchestration | Kubernetes (lokalnie OrbStack) | aktualny |
-| IDE | IntelliJ IDEA | — |
-| VCS | git | — |
-| AI | Claude Code z subagentami | — |
+| Baza danych | PostgreSQL 16+ | — |
+| Migracje DB | Flyway | kompatybilny ze Spring Boot 3.x |
+| Serwer webowy | nginx | stable |
+| Orchestration | Kubernetes / OrbStack | — |
 
-## 4. Struktura repozytorium (monorepo)
-
-```
-/rozliczenia
-├── CLAUDE.md                   # ten plik — kontekst projektu
-├── README.md                   # instrukcja uruchomienia dla właściciela
-├── .gitignore
-├── .claude/
-│   ├── agents/                 # definicje subagentów
-│   └── commands/               # własne slash-commands
-├── docs/
-│   ├── architecture.md         # diagramy, decyzje architektoniczne wysokopoziomowe
-│   ├── requirements.md         # lista wymagań (rozbudowywana sprint po sprincie)
-│   ├── glossary.md             # słownik pojęć domenowych
-│   ├── decisions/              # ADR — Architecture Decision Records
-│   └── sprints/                # planowanie i retro każdego sprintu
-├── backend/                    # Spring Boot, Gradle Kotlin DSL
-├── frontend/                   # Angular
-├── db/
-│   └── migrations/             # skrypty Flyway (V1__init.sql, ...)
-└── k8s/
-    ├── base/                   # manifesty bazowe
-    └── overlays/               # overlay dev (OrbStack) / prod
-```
-
-## 5. Konwencje
+## 4. Konwencje
 
 ### Git
-- Branch main jest chroniony (konceptualnie — decyzje merge podejmuje właściciel)
-- Praca na branchach `sprint-NN/<typ>/<opis>`, np. `sprint-00/backend/version-endpoint`
-- Commity w Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`
+- Branche: `sprint-NN/<typ>/<opis>`, np. `sprint-00/backend/version-endpoint`
+- Commity: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`)
 - Każdy sprint kończy się tagiem `sprint-NN-end`
 
 ### Kod
-- **Backend:** package base `com.rozliczenia`, warstwy `domain`, `application`, `infrastructure`, `api` (hexagonal/ports-and-adapters)
+- **Backend:** package `com.rozliczenia`, warstwy `domain` / `application` / `infrastructure` / `api` (hexagonal)
 - **Frontend:** Angular standalone components, feature folders, signals do stanu lokalnego
-- **DB:** snake_case dla tabel i kolumn, klucz główny zawsze `id BIGINT GENERATED ALWAYS AS IDENTITY`
-- **Testy:** backend `backend/src/test`, frontend `*.spec.ts`, testy integracyjne z Testcontainers
+- **DB:** snake_case, klucz główny `id BIGINT GENERATED ALWAYS AS IDENTITY`
 - Każda zmiana kodu MUSI mieć test (jednostkowy lub integracyjny)
 
 ### Wymagania
-- Każde wymaganie ma ID `REQ-XXX` i trafia do `docs/requirements.md`
-- Każda znacząca decyzja techniczna to ADR w `docs/decisions/ADR-NNN-tytul.md`
-- Plan sprintu w `docs/sprints/sprint-NN.md`, retro w tym samym pliku po zakończeniu
+- ID `REQ-XXX` → `docs/requirements.md`
+- Znaczące decyzje techniczne → ADR w `docs/decisions/ADR-NNN-tytul.md`
+- Plan i retro sprintu → `docs/sprints/sprint-NN.md`
 
-## 6. Agenci projektu
-
-Szczegółowe definicje w `.claude/agents/`. Krótki przegląd:
+## 5. Agenci projektu
 
 | Agent | Rola |
 |---|---|
-| `architect` | Decyzje architektoniczne, ADR, spójność stacku, diagramy C4 |
-| `analyst` | Tłumaczenie potrzeb właściciela na wymagania (REQ-xxx), user story, DoD |
-| `backend-dev` | Implementacja Java/Spring Boot, migracje DB, testy |
-| `frontend-dev` | Implementacja Angular, UX, testy frontendu |
-| `tester` | Test plan, testy integracyjne, e2e, weryfikacja DoD |
-| `context-keeper` | Pilnuje aktualności CLAUDE.md, docs/, słownika pojęć |
-| `code-reviewer` | Przegląd kodu: czystość, czytelność, jakość (nie implementuje — tylko raportuje) |
+| `architect` | Decyzje architektoniczne, ADR |
+| `analyst` | REQ-xxx, user story, DoD |
+| `backend-dev` | Java/Spring Boot, migracje, testy |
+| `frontend-dev` | Angular, UX, testy |
+| `tester` | Test plan, integracyjne, e2e, weryfikacja DoD |
+| `context-keeper` | Aktualność CLAUDE.md i docs/ |
+| `code-reviewer` | Przegląd jakości (tylko raportuje) |
 
-## 7. Słownik domenowy (seed — rozbudowywany przez analyst/context-keeper)
+Szczegółowe definicje w `.claude/agents/`.
 
-- **Rozliczenie** — dokument finansowy wiążący strony transakcji; szczegóły do dodefiniowania w Sprincie 1+.
-- **Wersja aplikacji** — metadana przechowywana w tabeli `app_metadata`, odczytywana przez backend, prezentowana na frontendzie.
+## 6. Zasady pracy z agentami
 
-## 8. Zasady pracy z agentami (ważne dla głównego Claude Code)
+1. Analyst zapisuje wymaganie przed implementacją.
+2. Architekt przed nową biblioteką, wzorcem lub modułem.
+3. Bez testów nie ma DoD (tester ma prawo weta).
+4. Context-keeper aktualizuje CLAUDE.md na koniec sprintu.
+5. Każdy subagent zwraca krótkie podsumowanie: co zrobił, gdzie, co dalej.
+6. Pytaj właściciela tylko o rzeczy których nie da się samodzielnie rozstrzygnąć.
+7. Po każdej nowej logice domenowej (zapytania JPQL/Specification, kalkulacje, reguły biznesowe) — obowiązkowo wywołaj `code-reviewer` i `tester` przed zamknięciem zadania.
+8. Analyst musi zapisać edge case'y w kryteriach akceptacji REQ (nie tylko happy path): np. "pomija anulowane", "przy równej dacie wybiera późniejszy".
 
-1. **Nie pomijaj analityka.** Nawet dla prostych zmian — analyst zapisuje wymaganie, a potem można iść dalej.
-2. **Architekt przed dużymi zmianami.** Nowa biblioteka, zmiana wzorca, nowy moduł = najpierw ADR.
-3. **Tester ma prawo weta.** Bez testów nie ma DoD.
-4. **Context-keeper na koniec każdego sprintu.** Aktualizuje CLAUDE.md, słownik, stan.
-5. **Raport zamiast „zrobione".** Każdy subagent po swojej pracy zwraca krótkie podsumowanie: co zrobił, gdzie, co dalej.
-6. **Pytaj właściciela tylko o rzeczy których nie da się samodzielnie rozstrzygnąć.** Decyzje techniczne wewnętrzne — agenci między sobą.
+## 7. Słownik domenowy
 
-## 9. Historia sprintów
+- **Rozliczenie** — dokument finansowy wiążący strony transakcji.
+- **Wersja aplikacji** — metadana w tabeli `app_metadata`, odczytywana przez backend.
+- **Wyciąg bankowy** — dokument finansowy rejestrujący operacje bankowe dla danego rachunku IBAN w danym okresie. Ma statusy: W (wprowadzony), Z (zatwierdzony), X (anulowany).
+- **Pozycja wyciągu** — pojedyncza operacja bankowa (wpłata W lub wypłata Y) powiązana z wyciągiem i kontrahentem.
+- **Kontrahent** — podmiot zewnętrzny (firma lub osoba) przypisywany do pozycji wyciągu.
+- **Saldo zamknięcia** — wyliczane automatycznie przez backend jako `balanceOpening + Σ wpłat − Σ wypłat`.
 
-| Sprint | Zakres | Status | Data zamknięcia |
+## 8. Historia sprintów
+
+| Sprint | Zakres | Status | Data |
 |---|---|---|---|
-| 00 | Hello World — DB + backend + frontend + nginx + k8s, endpoint `/api/v1/version`, pgAdmin, skrypty dev | zakończony — REQ-001..005 verified | 2026-04-20 |
+| 00 | Hello World — DB, backend, frontend, nginx, k8s, `/api/v1/version`, pgAdmin | zakończony — REQ-001..005 | 2026-04-20 |
+| 01 | Backend domenowy (Contractor, BankStatement, StatementItem, REST CRUD, Flyway, testy) + Frontend Angular 19 (nawigacja, wyciągi, kontrahenci, 72 testy) + REQ-017 (automatyczne salda) | zakończony — REQ-006..017 | 2026-04-26 |
 
-## 10. Otwarte pytania / TODO kontekstowe
+## 9. Otwarte TODO
 
-- Jakie są konkretne procesy biznesowe „rozliczenia"? — do spisania przez analyst w Sprincie 1
-- Autentykacja/autoryzacja — Sprint 2+
-- Modele domenowe (rozliczenie, strona, dokument) — Sprint 1
-- **[Techdebt — Sprint 1]** Brak integracyjnego testu ścieżki błędu 500 dla `GET /api/v1/version` (gdy brak rekordu w DB)
-- **[SHOULD z code-review — Sprint 1]** `securityContext` dla podów backend i postgres w k8s (runAsNonRoot, readOnlyRootFilesystem)
-- **[SHOULD z code-review — Sprint 1]** `securityContext` dla poda pgAdmin w k8s
-- **[SHOULD z code-review — Sprint 1]** `protected` dla pól signals w `VersionComponent` (Angular)
-- **[SHOULD z code-review — Sprint 1]** Security headers w nginx.conf (X-Frame-Options, CSP, itp.)
-- **[SHOULD z code-review — Sprint 1]** `subPath: pgdata` dla volumeMount PostgreSQL PVC (izolacja danych w wolumenie)
-- **[SHOULD — Sprint 1]** Rozważyć `toSignal()` zamiast ręcznego `.subscribe()` w Angular `VersionService`
+- **[Techdebt]** Brak integracyjnego testu błędu 500 dla `GET /api/v1/version` (brak rekordu w DB)
+- **[SHOULD — k8s]** `securityContext` dla podów backend, postgres, pgAdmin
+- **[SHOULD — k8s]** Security headers w nginx.conf (X-Frame-Options, CSP)
+- **[SHOULD — k8s]** `subPath: pgdata` dla volumeMount PostgreSQL PVC
+- **[SHOULD — Sprint 02]** Brak `canActivate` guard na `/statements/:id/edit`
+- **[NICE — Sprint 02]** Brak testu `itemColumns()` dla statusów Z/X w `statement-detail.component`
+- **[NICE — Sprint 02]** Bundle Angular 566 kB > 500 kB — rozważyć lazy loading
