@@ -10,3 +10,7 @@ resources:
   - backend/service.yaml
   - frontend/deployment.yaml
   - frontend/service.yaml
+  - keycloak/db-init-job.yaml
+  - keycloak/realm-configmap.yaml
+  - keycloak/statefulset.yaml
+  - keycloak/service.yaml

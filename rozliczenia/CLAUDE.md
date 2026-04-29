@@ -8,8 +8,8 @@ Aplikacja finansowa do rozliczeń. **Główny cel właściciela: nauka pracy z a
 
 ## 2. Stan aktualny
 
-- **Faza:** Sprint 01 zakończony — REQ-006..017 verified
-- **Data ostatniej aktualizacji:** 2026-04-26
+- **Faza:** Sprint 03a zakończony — Keycloak na K8s
+- **Data ostatniej aktualizacji:** 2026-04-29
 - **Wersja aplikacji:** 0.0.1-SNAPSHOT
 
 Szczegóły implementacji każdego sprintu w `docs/sprints/sprint-NN.md`.
@@ -25,6 +25,8 @@ Szczegóły implementacji każdego sprintu w `docs/sprints/sprint-NN.md`.
 | Migracje DB | Flyway | kompatybilny ze Spring Boot 3.x |
 | Serwer webowy | nginx | stable |
 | Orchestration | Kubernetes / OrbStack | — |
+
+Decyzje dot. stacku: ADR-001 (`docs/decisions/ADR-001-stack-i-struktura.md`). Pozostałe ADR: `docs/decisions/`.
 
 ## 4. Konwencje
 
@@ -71,12 +73,15 @@ Szczegółowe definicje w `.claude/agents/`.
 
 ## 7. Słownik domenowy
 
+Pełny słownik w `docs/glossary.md`. Kluczowe pojęcia:
+
 - **Rozliczenie** — dokument finansowy wiążący strony transakcji.
 - **Wersja aplikacji** — metadana w tabeli `app_metadata`, odczytywana przez backend.
 - **Wyciąg bankowy** — dokument finansowy rejestrujący operacje bankowe dla danego rachunku IBAN w danym okresie. Ma statusy: W (wprowadzony), Z (zatwierdzony), X (anulowany).
 - **Pozycja wyciągu** — pojedyncza operacja bankowa (wpłata W lub wypłata Y) powiązana z wyciągiem i kontrahentem.
 - **Kontrahent** — podmiot zewnętrzny (firma lub osoba) przypisywany do pozycji wyciągu.
-- **Saldo zamknięcia** — wyliczane automatycznie przez backend jako `balanceOpening + Σ wpłat − Σ wypłat`.
+- **Saldo otwarcia** — kwota na rachunku na początku okresu wyciągu; podawana przez użytkownika, domyślnie sugerowana z poprzedniego wyciągu.
+- **Saldo zamknięcia** — wyliczane automatycznie przez backend jako `balanceOpening + Σ wpłat − Σ wypłat`; nie przyjmowane z API.
 
 ## 8. Historia sprintów
 
@@ -84,13 +89,16 @@ Szczegółowe definicje w `.claude/agents/`.
 |---|---|---|---|
 | 00 | Hello World — DB, backend, frontend, nginx, k8s, `/api/v1/version`, pgAdmin | zakończony — REQ-001..005 | 2026-04-20 |
 | 01 | Backend domenowy (Contractor, BankStatement, StatementItem, REST CRUD, Flyway, testy) + Frontend Angular 19 (nawigacja, wyciągi, kontrahenci, 72 testy) + REQ-017 (automatyczne salda) | zakończony — REQ-006..017 | 2026-04-26 |
+| 02 | CI/CD build-images.sh (flagi deploy), PostgreSQL PVC subPath:pgdata | zakończony | 2026-04-27 |
+| 03a | Keycloak 24.0 na K8s — shared PG (`keycloak_db`), realm `rozliczenia`, 2 klienty OIDC, 4 role, 4 użytkownicy testowi, ADR-007 | zakończony | 2026-04-29 |
 
 ## 9. Otwarte TODO
 
 - **[Techdebt]** Brak integracyjnego testu błędu 500 dla `GET /api/v1/version` (brak rekordu w DB)
 - **[SHOULD — k8s]** `securityContext` dla podów backend, postgres, pgAdmin
 - **[SHOULD — k8s]** Security headers w nginx.conf (X-Frame-Options, CSP)
-- **[SHOULD — k8s]** `subPath: pgdata` dla volumeMount PostgreSQL PVC
 - **[SHOULD — Sprint 02]** Brak `canActivate` guard na `/statements/:id/edit`
 - **[NICE — Sprint 02]** Brak testu `itemColumns()` dla statusów Z/X w `statement-detail.component`
 - **[NICE — Sprint 02]** Bundle Angular 566 kB > 500 kB — rozważyć lazy loading
+- **[TECHDEBT — Sprint 03b]** Brak `pkceCodeChallengeMethod: "S256"` w kliencie `rozliczenia-frontend` w realm JSON
+- **[TECHDEBT]** Image tag Keycloak `24.0` (rolling) — rozważyć pin do digest lub patch version (np. `24.0.5`)

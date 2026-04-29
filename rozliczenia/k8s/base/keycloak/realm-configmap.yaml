@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realm-config
+  namespace: rozliczenia
+  labels:
+    app: keycloak
+data:
+  realm-rozliczenia.json: |
+    {
+      "id": "rozliczenia",
+      "realm": "rozliczenia",
+      "displayName": "Rozliczenia",
+      "enabled": true,
+      "sslRequired": "none",
+      "registrationAllowed": false,
+      "loginWithEmailAllowed": true,
+      "duplicateEmailsAllowed": false,
+      "resetPasswordAllowed": false,
+      "editUsernameAllowed": false,
+      "bruteForceProtected": false,
+      "clients": [
+        {
+          "clientId": "rozliczenia-backend",
+          "name": "Rozliczenia Backend",
+          "enabled": true,
+          "publicClient": false,
+          "serviceAccountsEnabled": true,
+          "authorizationServicesEnabled": false,
+          "standardFlowEnabled": false,
+          "implicitFlowEnabled": false,
+          "directAccessGrantsEnabled": false,
+          "clientAuthenticatorType": "client-secret",
+          "secret": "backend-client-secret-dev",
+          "redirectUris": [],
+          "webOrigins": [],
+          "protocol": "openid-connect",
+          "bearerOnly": false
+        },
+        {
+          "clientId": "rozliczenia-frontend",
+          "name": "Rozliczenia Frontend",
+          "enabled": true,
+          "publicClient": true,
+          "serviceAccountsEnabled": false,
+          "standardFlowEnabled": true,
+          "implicitFlowEnabled": false,
+          "directAccessGrantsEnabled": true,
+          "clientAuthenticatorType": "client-secret",
+          "redirectUris": ["*"],
+          "webOrigins": ["*"],
+          "protocol": "openid-connect",
+          "bearerOnly": false
+        }
+      ],
+      "roles": {
+        "realm": [
+          {
+            "name": "Mlodszy_ksiegowy",
+            "description": "Mlodszy ksiegowy — podstawowy dostep do wyciagów"
+          },
+          {
+            "name": "Ksiegowy",
+            "description": "Ksiegowy — pelny dostep do wyciagów i pozycji"
+          },
+          {
+            "name": "Glowny_ksiegowy",
+            "description": "Glowny ksiegowy — dostep do raportow i zatwierdzen"
+          },
+          {
+            "name": "Admin",
+            "description": "Administrator aplikacji"
+          }
+        ]
+      },
+      "users": [
+        {
+          "username": "mlodszy",
+          "email": "mlodszy@rozliczenia.local",
+          "firstName": "Jan",
+          "lastName": "Kowalski",
+          "enabled": true,
+          "emailVerified": true,
+          "credentials": [
+            {
+              "type": "password",
+              "value": "Test1234!",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["Mlodszy_ksiegowy"]
+        },
+        {
+          "username": "ksiegowy",
+          "email": "ksiegowy@rozliczenia.local",
+          "firstName": "Anna",
+          "lastName": "Nowak",
+          "enabled": true,
+          "emailVerified": true,
+          "credentials": [
+            {
+              "type": "password",
+              "value": "Test1234!",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["Ksiegowy"]
+        },
+        {
+          "username": "glowny",
+          "email": "glowny@rozliczenia.local",
+          "firstName": "Piotr",
+          "lastName": "Wiśniewski",
+          "enabled": true,
+          "emailVerified": true,
+          "credentials": [
+            {
+              "type": "password",
+              "value": "Test1234!",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["Glowny_ksiegowy"]
+        },
+        {
+          "username": "admin_app",
+          "email": "admin@rozliczenia.local",
+          "firstName": "Maria",
+          "lastName": "Wójcik",
+          "enabled": true,
+          "emailVerified": true,
+          "credentials": [
+            {
+              "type": "password",
+              "value": "Test1234!",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["Admin"]
+        }
+      ]
+    }
